@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Affiliate mit KI & Obsidian — System-Übersicht</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --accent3: #ff7849;
+    --text: #e8eaf0;
+    --muted: #8892b0;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  /* ── Lang Switch ── */
+  .lang-bar {
+    position: fixed;
+    top: 16px; right: 20px;
+    z-index: 100;
+    display: flex;
+    gap: 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+  .lang-btn {
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    transition: background 0.2s, color 0.2s;
+  }
+  .lang-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .lang-btn:hover:not(.active) { background: var(--border); color: var(--text); }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 70px 40px 54px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 320px;
+    background: radial-gradient(ellipse, rgba(108,99,255,0.14) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(108,99,255,0.15);
+    border: 1px solid rgba(108,99,255,0.4);
+    color: #a89fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 22px;
+  }
+  header h1 {
+    font-size: clamp(26px, 4vw, 46px);
+    font-weight: 700;
+    background: linear-gradient(135deg, #fff 30%, #a89fff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 14px;
+  }
+  header p.subtitle {
+    color: var(--muted);
+    font-size: 17px;
+    max-width: 580px;
+    margin: 0 auto;
+  }
+  .nav-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 30px 0 0;
+  }
+  .nav-dots button {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: none;
+    background: var(--border);
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+    padding: 0;
+  }
+  .nav-dots button.active { background: var(--accent); transform: scale(1.4); }
+
+  /* ── Main ── */
+  main { max-width: 880px; margin: 0 auto; padding: 60px 24px 100px; }
+
+  /* ── Sections ── */
+  .section {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    margin-bottom: 80px;
+  }
+  .section.visible { opacity: 1; transform: translateY(0); }
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+  }
+  .section h2 { font-size: 28px; font-weight: 700; margin-bottom: 14px; color: #fff; }
+  .section > .lead { color: var(--muted); font-size: 16px; max-width: 680px; margin-bottom: 32px; }
+
+  /* ── Advantage Cards ── */
+  .adv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .adv-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 20px;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.4s ease, transform 0.4s ease, border-color 0.2s;
+  }
+  .adv-card.visible { opacity: 1; transform: translateY(0); }
+  .adv-card:hover { border-color: var(--accent2); }
+  .adv-card .adv-icon { font-size: 30px; margin-bottom: 12px; display: block; }
+  .adv-card h3 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .adv-card p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+  .adv-card .highlight {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 12px; font-weight: 700;
+    color: var(--accent2);
+    background: rgba(0,212,170,0.1);
+    border: 1px solid rgba(0,212,170,0.2);
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+  .adv-card .highlight.purple {
+    color: #a89fff;
+    background: rgba(108,99,255,0.1);
+    border-color: rgba(108,99,255,0.2);
+  }
+  .adv-card .highlight.orange {
+    color: #ffab8a;
+    background: rgba(255,120,73,0.1);
+    border-color: rgba(255,120,73,0.2);
+  }
+
+  /* ── Tool Independence Visual ── */
+  .tool-diagram {
+    margin-top: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    text-align: center;
+  }
+  .tool-diagram p.diagram-label {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 20px;
+  }
+  .diagram-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .diag-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .diag-box.ai {
+    border-color: rgba(108,99,255,0.5);
+    color: #a89fff;
+    background: rgba(108,99,255,0.08);
+  }
+  .diag-box.future {
+    border-color: var(--border);
+    color: var(--muted);
+    border-style: dashed;
+    font-style: italic;
+  }
+  .diag-arrow { color: var(--border); font-size: 18px; }
+  .diag-center {
+    background: linear-gradient(135deg, rgba(0,212,170,0.1), rgba(108,99,255,0.08));
+    border: 2px solid rgba(0,212,170,0.3);
+    border-radius: 10px;
+    padding: 12px 20px;
+    color: var(--accent2);
+    font-weight: 700;
+    font-size: 15px;
+    margin: 16px auto;
+    max-width: 220px;
+  }
+  .diag-note {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 14px;
+  }
+
+  /* ── Cards ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 20px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card-icon { font-size: 28px; margin-bottom: 12px; display: block; }
+  .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: #fff; }
+  .card p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+  .card .role-badge {
+    display: inline-block; margin-top: 12px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 20px;
+    background: rgba(108,99,255,0.12); color: #a89fff; border: 1px solid rgba(108,99,255,0.25);
+  }
+  .card .role-badge.green { background: rgba(0,212,170,0.12); color: #5fffdb; border-color: rgba(0,212,170,0.25); }
+  .card .role-badge.orange { background: rgba(255,120,73,0.12); color: #ffab8a; border-color: rgba(255,120,73,0.25); }
+
+  /* ── Vault Tree ── */
+  .vault-tree {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px 28px;
+    font-family: 'Fira Mono', 'Consolas', monospace;
+    font-size: 14px;
+    line-height: 2;
+    overflow-x: auto;
+  }
+  .tree-line {
+    display: flex; align-items: center; gap: 8px;
+    opacity: 0; transform: translateX(-10px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .tree-line.visible { opacity: 1; transform: translateX(0); }
+  .tree-indent { color: var(--border); margin-right: 2px; }
+  .folder { color: #a89fff; }
+  .file   { color: var(--muted); }
+  .tag { font-size: 11px; padding: 1px 8px; border-radius: 10px; font-family: 'Segoe UI', sans-serif; font-weight: 600; letter-spacing: 0.05em; }
+  .tag-ai   { background: rgba(108,99,255,0.2); color: #a89fff; }
+  .tag-mem  { background: rgba(0,212,170,0.15); color: #5fffdb; }
+  .tag-proj { background: rgba(255,120,73,0.15); color: #ffab8a; }
+  .tag-res  { background: rgba(255,200,0,0.1); color: #ffd966; }
+
+  /* ── Principle List ── */
+  .principle-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .principle-list li {
+    display: flex; gap: 16px; align-items: flex-start;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+    opacity: 0; transform: translateX(-14px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .principle-list li.visible { opacity: 1; transform: translateX(0); }
+  .principle-list li .num { font-size: 24px; font-weight: 800; color: var(--accent); line-height: 1; min-width: 30px; }
+  .principle-list li .text strong { display: block; font-size: 15px; color: #fff; margin-bottom: 4px; }
+  .principle-list li .text span { font-size: 14px; color: var(--muted); }
+
+  /* ── CLAUDE.md Box ── */
+  .claude-box {
+    background: linear-gradient(135deg, rgba(108,99,255,0.07), rgba(0,212,170,0.04));
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-top: 28px;
+  }
+  .claude-box h3 { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .fname { font-family: 'Fira Mono', monospace; font-size: 14px; background: rgba(108,99,255,0.15); border: 1px solid rgba(108,99,255,0.3); color: #a89fff; padding: 2px 10px; border-radius: 6px; }
+  .claude-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  @media (max-width: 520px) { .claude-fields { grid-template-columns: 1fr; } }
+  .claude-field { background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .claude-field .field-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent2); margin-bottom: 4px; }
+  .claude-field p { font-size: 13px; color: var(--muted); }
+
+  /* ── Flow ── */
+  .flow { display: flex; flex-wrap: wrap; gap: 0; align-items: stretch; margin-top: 24px; }
+  .flow-step {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 16px;
+    flex: 1; min-width: 120px; text-align: center;
+    opacity: 0; transform: translateY(12px);
+    transition: opacity 0.4s ease, transform 0.4s ease, border-color 0.2s;
+  }
+  .flow-step.visible { opacity: 1; transform: translateY(0); }
+  .flow-step:hover { border-color: var(--accent2); }
+  .flow-step .step-num { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent2); margin-bottom: 6px; }
+  .flow-step h4 { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .flow-step p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .flow-arrow { color: var(--border); font-size: 20px; padding: 0 4px; flex-shrink: 0; align-self: center; opacity: 0; transition: opacity 0.4s ease; }
+  .flow-arrow.visible { opacity: 1; }
+
+  /* ── Info Box ── */
+  .info-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 22px; margin-top: 16px;
+  }
+  .info-box p { font-size: 14px; color: var(--muted); }
+  .info-box p strong { color: #fff; }
+
+  .info-box.highlight-green {
+    background: linear-gradient(135deg, rgba(0,212,170,0.06), rgba(108,99,255,0.04));
+    border-color: rgba(0,212,170,0.2);
+  }
+  .info-box.highlight-green p { font-size: 15px; color: var(--text); }
+
+  /* ── Divider ── */
+  hr.divider { border: none; border-top: 1px solid var(--border); margin: 0 0 80px; }
+
+  /* ── Footer ── */
+  footer { text-align: center; padding: 40px 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  footer strong { color: #fff; }
+
+  /* ── Two column ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+  @media (max-width: 520px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- Language switcher -->
+<div class="lang-bar">
+  <button class="lang-btn" id="btnDE" onclick="setLang('de')">DE</button>
+  <button class="lang-btn active" id="btnEN" onclick="setLang('en')">EN</button>
+</div>
+
+<header>
+  <div class="badge" data-de="System-Übersicht" data-en="System Overview">System-Übersicht</div>
+  <h1 data-de="Affiliate mit KI &amp; Obsidian" data-en="Affiliate with AI &amp; Obsidian">Affiliate mit KI &amp; Obsidian</h1>
+  <p class="subtitle"
+     data-de="Wie ein Affiliate-Business mit einem KI-gestützten Second Brain läuft — kompakt erklärt zum Nachbauen."
+     data-en="How an affiliate business runs with an AI-powered Second Brain — explained concisely so you can replicate it.">
+    Wie ein Affiliate-Business mit einem KI-gestützten Second Brain läuft — kompakt erklärt zum Nachbauen.
+  </p>
+  <nav class="nav-dots" id="navDots">
+    <button class="active" onclick="scrollToSection(0)" title="Vorteile"></button>
+    <button onclick="scrollToSection(1)" title="Prinzip"></button>
+    <button onclick="scrollToSection(2)" title="Stack"></button>
+    <button onclick="scrollToSection(3)" title="Struktur"></button>
+    <button onclick="scrollToSection(4)" title="CLAUDE.md"></button>
+    <button onclick="scrollToSection(5)" title="Workflow"></button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ① Vorteile -->
+  <section class="section" id="s0">
+    <div class="section-label" data-de="01 — Warum dieses System?" data-en="01 — Why this system?">01 — Warum dieses System?</div>
+    <h2 data-de="Die Vorteile auf einen Blick" data-en="The Advantages at a Glance">Die Vorteile auf einen Blick</h2>
+    <p class="lead"
+       data-de="Die meisten Affiliate-Setups sind Tool-abhängig und brüchig. Dieses System ist das Gegenteil: stabil, zukunftssicher, und wird mit jedem Monat besser."
+       data-en="Most affiliate setups are tool-dependent and fragile. This system is the opposite: stable, future-proof, and gets better with every month.">
+      Die meisten Affiliate-Setups sind Tool-abhängig und brüchig. Dieses System ist das Gegenteil: stabil, zukunftssicher, und wird mit jedem Monat besser.
+    </p>
+
+    <div class="adv-grid" id="advGrid">
+
+      <div class="adv-card">
+        <span class="adv-icon">🔓</span>
+        <h3 data-de="Tool-Unabhängigkeit" data-en="Tool Independence">Tool-Unabhängigkeit</h3>
+        <p data-de="Alles liegt als plain Markdown auf deiner Festplatte. Kein SaaS, keine API, kein Abo. Du kannst morgen das KI-Tool wechseln — die Daten bleiben." data-en="Everything lives as plain Markdown on your hard drive. No SaaS, no API, no subscription. You can switch the AI tool tomorrow — your data stays.">
+          Alles liegt als plain Markdown auf deiner Festplatte. Kein SaaS, keine API, kein Abo. Du kannst morgen das KI-Tool wechseln — die Daten bleiben.
+        </p>
+        <span class="highlight purple" data-de="Plain Markdown = universell" data-en="Plain Markdown = universal">Plain Markdown = universell</span>
+      </div>
+
+      <div class="adv-card">
+        <span class="adv-icon">🤖</span>
+        <h3 data-de="KI-Agnostisch" data-en="AI-Agnostic">KI-Agnostisch</h3>
+        <p data-de="Heute Claude/Cowork. Morgen Codex, GPT-5, Gemini — was auch immer kommt. Der 00-AI-Ordner mit seinen Regeln funktioniert mit jeder KI, die Markdown lesen kann." data-en="Today Claude/Cowork. Tomorrow Codex, GPT-5, Gemini — whatever comes next. The 00-AI folder with its rules works with any AI that can read Markdown.">
+          Heute Claude/Cowork. Morgen Codex, GPT-5, Gemini — was auch immer kommt. Der 00-AI-Ordner mit seinen Regeln funktioniert mit jeder KI, die Markdown lesen kann.
+        </p>
+        <span class="highlight" data-de="Zukunftssicher" data-en="Future-proof">Zukunftssicher</span>
+      </div>
+
+      <div class="adv-card">
+        <span class="adv-icon">🧠</span>
+        <h3 data-de="Kein Kontext-Verlust" data-en="No Context Loss">Kein Kontext-Verlust</h3>
+        <p data-de="CLAUDE.md / AGENT.md zeigt der KI nur: 'Schau in 00 AI/'. Alles Wichtige steht dort. Jede neue Session startet sofort mit vollem Kontext — ohne Wiederholung." data-en="CLAUDE.md / AGENT.md just tells the AI: 'Look in 00 AI/'. Everything important lives there. Every new session starts with full context — no repetition needed.">
+          CLAUDE.md / AGENT.md zeigt der KI nur: "Schau in 00 AI/". Alles Wichtige steht dort. Jede neue Session startet sofort mit vollem Kontext — ohne Wiederholung.
+        </p>
+        <span class="highlight purple" data-de="Einmal aufbauen, immer nutzen" data-en="Build once, use forever">Einmal aufbauen, immer nutzen</span>
+      </div>
+
+      <div class="adv-card">
+        <span class="adv-icon">⚡</span>
+        <h3 data-de="Geschwindigkeit" data-en="Speed">Geschwindigkeit</h3>
+        <p data-de="Was früher Stunden brauchte — Offer recherchieren, E-Mail schreiben, Kampagne planen — dauert Minuten. Die KI kennt dein System und handelt entsprechend." data-en="What used to take hours — researching offers, writing emails, planning campaigns — takes minutes. The AI knows your system and acts accordingly.">
+          Was früher Stunden brauchte — Offer recherchieren, E-Mail schreiben, Kampagne planen — dauert Minuten. Die KI kennt dein System und handelt entsprechend.
+        </p>
+        <span class="highlight orange" data-de="10× schneller als ohne System" data-en="10× faster than without a system">10× schneller als ohne System</span>
+      </div>
+
+      <div class="adv-card">
+        <span class="adv-icon">📈</span>
+        <h3 data-de="Wächst mit dir" data-en="Grows with You">Wächst mit dir</h3>
+        <p data-de="Jede Kampagne, jedes Learning, jede Taktik landet in den Wissensdateien. Die KI wird damit automatisch besser — weil sie beim nächsten Mal mehr weiß." data-en="Every campaign, every learning, every tactic lands in the knowledge files. The AI automatically gets better — because next time it knows more.">
+          Jede Kampagne, jedes Learning, jede Taktik landet in den Wissensdateien. Die KI wird damit automatisch besser — weil sie beim nächsten Mal mehr weiß.
+        </p>
+        <span class="highlight" data-de="Compound-Effekt" data-en="Compound effect">Compound-Effekt</span>
+      </div>
+
+      <div class="adv-card">
+        <span class="adv-icon">💶</span>
+        <h3 data-de="Keine teuren Tools" data-en="No Expensive Tools">Keine teuren Tools</h3>
+        <p data-de="Obsidian ist kostenlos. Markdown ist kostenlos. Du brauchst nur ein KI-Abo — das du ohnehin schon nutzt. Kein teurer No-Code-Stack, kein Notion, kein Airtable." data-en="Obsidian is free. Markdown is free. You only need an AI subscription — which you're already using. No expensive no-code stack, no Notion, no Airtable.">
+          Obsidian ist kostenlos. Markdown ist kostenlos. Du brauchst nur ein KI-Abo — das du ohnehin schon nutzt. Kein teurer No-Code-Stack, kein Notion, kein Airtable.
+        </p>
+        <span class="highlight orange" data-de="Minimal-Stack" data-en="Minimal stack">Minimal-Stack</span>
+      </div>
+
+    </div>
+
+    <!-- Tool Independence Diagram -->
+    <div class="tool-diagram">
+      <p class="diagram-label" data-de="Die KI wechselt — das System bleibt" data-en="The AI changes — the system stays">Die KI wechselt — das System bleibt</p>
+      <div class="diagram-row">
+        <div class="diag-box ai">Claude / Cowork</div>
+        <div class="diag-box ai">Codex</div>
+        <div class="diag-box ai">GPT-5</div>
+        <div class="diag-box future" data-de="... was auch immer" data-en="... whatever comes next">... was auch immer</div>
+      </div>
+      <div style="display:flex; justify-content:center; margin:10px 0;">
+        <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+          <span style="color:var(--border); font-size:18px;">↓</span>
+          <span style="font-size:12px; color:var(--muted);" data-de="liest alle" data-en="all read">liest alle</span>
+          <span style="color:var(--border); font-size:18px;">↓</span>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:center; flex-direction:column; align-items:center; gap:8px;">
+        <div style="font-size:12px; color:var(--muted);" data-de="zeigen alle auf →" data-en="all point to →">zeigen alle auf →</div>
+        <div class="diag-center">📁 00 AI/</div>
+        <div style="font-size:12px; color:var(--muted); text-align:center; max-width:320px;" data-de="(via CLAUDE.md / AGENT.md als Einstiegspunkt)" data-en="(via CLAUDE.md / AGENT.md as entry point)">(via CLAUDE.md / AGENT.md als Einstiegspunkt)</div>
+      </div>
+      <p class="diag-note" data-de="00 AI/ enthält alle Regeln, den Schreibstil und den Kontext. Die Einstiegsdatei zeigt nur dorthin." data-en="00 AI/ contains all the rules, writing style, and context. The entry file just points there.">
+        00 AI/ enthält alle Regeln, den Schreibstil und den Kontext. Die Einstiegsdatei zeigt nur dorthin.
+      </p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ② Prinzip -->
+  <section class="section" id="s1">
+    <div class="section-label" data-de="02 — Das Prinzip" data-en="02 — The Principle">02 — Das Prinzip</div>
+    <h2 data-de="Wie das System funktioniert" data-en="How the system works">Wie das System funktioniert</h2>
+    <p class="lead"
+       data-de="Vier Bausteine. Jeder hat eine klare Rolle. Zusammen ersetzen sie ein ganzes Team."
+       data-en="Four building blocks. Each has a clear role. Together they replace an entire team.">
+      Vier Bausteine. Jeder hat eine klare Rolle. Zusammen ersetzen sie ein ganzes Team.
+    </p>
+
+    <ul class="principle-list" id="principleList">
+      <li>
+        <span class="num">1</span>
+        <div class="text">
+          <strong data-de="Obsidian = Langzeitgedächtnis" data-en="Obsidian = Long-term Memory">Obsidian = Langzeitgedächtnis</strong>
+          <span data-de="Alles landet in Obsidian: Projekte, Offers, Kontakte, Wissensnotizen. Kein Tab-Chaos, kein 'wo war das nochmal?'" data-en="Everything lands in Obsidian: projects, offers, contacts, knowledge notes. No tab chaos, no 'where was that again?'">
+            Alles landet in Obsidian: Projekte, Offers, Kontakte, Wissensnotizen. Kein Tab-Chaos, kein "wo war das nochmal?"
+          </span>
+        </div>
+      </li>
+      <li>
+        <span class="num">2</span>
+        <div class="text">
+          <strong data-de="KI = Ausführende Kraft" data-en="AI = Execution Engine">KI = Ausführende Kraft</strong>
+          <span data-de="Claude/Cowork führt Aufgaben aus — Texte schreiben, Offers recherchieren, Kampagnen planen — direkt auf Basis der Vault-Notizen." data-en="Claude/Cowork executes tasks — writing copy, researching offers, planning campaigns — directly based on the vault notes.">
+            Claude/Cowork führt Aufgaben aus — Texte schreiben, Offers recherchieren, Kampagnen planen — direkt auf Basis der Vault-Notizen.
+          </span>
+        </div>
+      </li>
+      <li>
+        <span class="num">3</span>
+        <div class="text">
+          <strong data-de="CLAUDE.md / AGENT.md = Einstiegspunkt" data-en="CLAUDE.md / AGENT.md = Entry Point">CLAUDE.md / AGENT.md = Einstiegspunkt</strong>
+          <span data-de="Diese Datei ist klein und sagt der KI nur eines: 'Alle Regeln, Infos und Anweisungen findest du in 00 AI/ — halte dich daran.' Der echte Inhalt lebt im Vault, nicht im KI-Tool." data-en="This file is small and tells the AI just one thing: 'All rules, info, and instructions are in 00 AI/ — follow them.' The actual content lives in the vault, not in the AI tool.">
+            Diese Datei ist klein und sagt der KI nur eines: "Alle Regeln, Infos und Anweisungen findest du in 00 AI/ — halte dich daran." Der echte Inhalt lebt im Vault, nicht im KI-Tool.
+          </span>
+        </div>
+      </li>
+      <li>
+        <span class="num">4</span>
+        <div class="text">
+          <strong data-de="Skills = Spezialisierte Workflows" data-en="Skills = Specialized Workflows">Skills = Spezialisierte Workflows</strong>
+          <span data-de="Wiederkehrende Aufgaben (Ad-Copy schreiben, Offer-Notiz anlegen, E-Mail-Sequenz erstellen) sind als 'Skills' automatisiert — einmal aufsetzen, immer nutzen." data-en="Recurring tasks (writing ad copy, creating offer notes, building email sequences) are automated as 'Skills' — set up once, use forever.">
+            Wiederkehrende Aufgaben (Ad-Copy schreiben, Offer-Notiz anlegen, E-Mail-Sequenz erstellen) sind als "Skills" automatisiert — einmal aufsetzen, immer nutzen.
+          </span>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ③ Stack -->
+  <section class="section" id="s2">
+    <div class="section-label" data-de="03 — Der Stack" data-en="03 — The Stack">03 — Der Stack</div>
+    <h2 data-de="Tools &amp; ihre Rollen" data-en="Tools &amp; Their Roles">Tools &amp; ihre Rollen</h2>
+    <p class="lead"
+       data-de="Jedes Tool hat genau eine Aufgabe. Kein Tool macht alles."
+       data-en="Each tool has exactly one job. No tool does everything.">
+      Jedes Tool hat genau eine Aufgabe. Kein Tool macht alles.
+    </p>
+
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-icon">🪨</span>
+        <h3>Obsidian</h3>
+        <p data-de="Lokales Markdown-Vault. Hier lebt alles — Projekte, Offers, Kontakte, Wissen, Routinen." data-en="Local Markdown vault. Everything lives here — projects, offers, contacts, knowledge, routines.">
+          Lokales Markdown-Vault. Hier lebt alles — Projekte, Offers, Kontakte, Wissen, Routinen.
+        </p>
+        <span class="role-badge" data-de="Second Brain" data-en="Second Brain">Second Brain</span>
+      </div>
+      <div class="card">
+        <span class="card-icon">🤖</span>
+        <h3 data-de="Claude / Cowork (oder Codex...)" data-en="Claude / Cowork (or Codex...)">Claude / Cowork (oder Codex...)</h3>
+        <p data-de="KI-Assistent mit direktem Zugriff auf den Vault-Ordner. Liest, schreibt und denkt mit — auf Basis deiner echten Daten." data-en="AI assistant with direct access to the vault folder. Reads, writes, and thinks along — based on your real data.">
+          KI-Assistent mit direktem Zugriff auf den Vault-Ordner. Liest, schreibt und denkt mit — auf Basis deiner echten Daten.
+        </p>
+        <span class="role-badge" data-de="KI-Kraft" data-en="AI Execution">KI-Kraft</span>
+      </div>
+      <div class="card">
+        <span class="card-icon">🔗</span>
+        <h3>ClickBank</h3>
+        <p data-de="Affiliate-Plattform. Offer-Recherche, Hop-Links, Provisionsübersicht." data-en="Affiliate platform. Offer research, hop links, commission overview.">
+          Affiliate-Plattform. Offer-Recherche, Hop-Links, Provisionsübersicht.
+        </p>
+        <span class="role-badge green" data-de="Monetarisierung" data-en="Monetization">Monetarisierung</span>
+      </div>
+      <div class="card">
+        <span class="card-icon">📊</span>
+        <h3>ClickMagick</h3>
+        <p data-de="Link-Tracking. Jeder Affiliate-Link bekommt einen Smart Link — sauberes Tracking ohne Datenverlust." data-en="Link tracking. Every affiliate link gets a Smart Link — clean tracking without data loss.">
+          Link-Tracking. Jeder Affiliate-Link bekommt einen Smart Link — sauberes Tracking ohne Datenverlust.
+        </p>
+        <span class="role-badge green">Tracking</span>
+      </div>
+      <div class="card">
+        <span class="card-icon">📧</span>
+        <h3 data-de="E-Mail-System" data-en="Email System">E-Mail-System</h3>
+        <p data-de="Autoresponder (z.B. AWeber/GetResponse). Sequenzen + Broadcasts laufen dort." data-en="Autoresponder (e.g. AWeber/GetResponse). Sequences + broadcasts run there.">
+          Autoresponder (z.B. AWeber/GetResponse). Sequenzen + Broadcasts laufen dort.
+        </p>
+        <span class="role-badge orange">Distribution</span>
+      </div>
+      <div class="card">
+        <span class="card-icon">🎯</span>
+        <h3>Meta Ads</h3>
+        <p data-de="Traffic-Quelle. Ads → Lander → E-Mail-Liste → Autoresponder → Offers." data-en="Traffic source. Ads → lander → email list → autoresponder → offers.">
+          Traffic-Quelle. Ads → Lander → E-Mail-Liste → Autoresponder → Offers.
+        </p>
+        <span class="role-badge orange">Traffic</span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ④ Vault-Struktur -->
+  <section class="section" id="s3">
+    <div class="section-label" data-de="04 — Die Vault-Struktur" data-en="04 — The Vault Structure">04 — Die Vault-Struktur</div>
+    <h2 data-de="Wie der Obsidian-Vault aufgebaut ist" data-en="How the Obsidian vault is structured">Wie der Obsidian-Vault aufgebaut ist</h2>
+    <p class="lead"
+       data-de="Die Struktur folgt dem PARA-Prinzip — einem bewährten System zur Organisation von Wissen und Arbeit."
+       data-en="The structure follows the PARA principle — a proven system for organizing knowledge and work.">
+      Die Struktur folgt dem PARA-Prinzip — einem bewährten System zur Organisation von Wissen und Arbeit.
+    </p>
+
+    <!-- PARA Explanation -->
+    <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap:10px; margin-bottom:28px;">
+      <div style="background:var(--surface); border:1px solid rgba(255,120,73,0.3); border-radius:var(--radius); padding:16px 16px;">
+        <div style="font-size:22px; font-weight:800; color:#ffab8a; line-height:1; margin-bottom:6px;">P</div>
+        <div style="font-size:13px; font-weight:700; color:#fff; margin-bottom:4px;" data-de="Projects" data-en="Projects">Projects</div>
+        <div style="font-size:12px; color:var(--muted);" data-de="Alles mit einem Ziel und einem Ende. Aktive Projekte, die gerade laufen." data-en="Everything with a goal and an end date. Active projects currently in progress.">Alles mit einem Ziel und einem Ende. Aktive Projekte, die gerade laufen.</div>
+      </div>
+      <div style="background:var(--surface); border:1px solid rgba(0,212,170,0.3); border-radius:var(--radius); padding:16px 16px;">
+        <div style="font-size:22px; font-weight:800; color:#5fffdb; line-height:1; margin-bottom:6px;">A</div>
+        <div style="font-size:13px; font-weight:700; color:#fff; margin-bottom:4px;" data-de="Areas" data-en="Areas">Areas</div>
+        <div style="font-size:12px; color:var(--muted);" data-de="Dauerhaftes ohne Deadline — Kunden, Kontakte, laufende Verantwortlichkeiten." data-en="Ongoing without deadline — clients, contacts, ongoing responsibilities.">Dauerhaftes ohne Deadline — Kunden, Kontakte, laufende Verantwortlichkeiten.</div>
+      </div>
+      <div style="background:var(--surface); border:1px solid rgba(255,200,0,0.25); border-radius:var(--radius); padding:16px 16px;">
+        <div style="font-size:22px; font-weight:800; color:#ffd966; line-height:1; margin-bottom:6px;">R</div>
+        <div style="font-size:13px; font-weight:700; color:#fff; margin-bottom:4px;" data-de="Resources" data-en="Resources">Resources</div>
+        <div style="font-size:12px; color:var(--muted);" data-de="Evergreen-Wissen, Taktiken, Referenzmaterial. Nützlich über mehrere Projekte hinweg." data-en="Evergreen knowledge, tactics, reference material. Useful across multiple projects.">Evergreen-Wissen, Taktiken, Referenzmaterial. Nützlich über mehrere Projekte hinweg.</div>
+      </div>
+      <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px 16px;">
+        <div style="font-size:22px; font-weight:800; color:var(--muted); line-height:1; margin-bottom:6px;">A</div>
+        <div style="font-size:13px; font-weight:700; color:#fff; margin-bottom:4px;" data-de="Archive" data-en="Archive">Archive</div>
+        <div style="font-size:12px; color:var(--muted);" data-de="Abgeschlossenes und Inaktives. Aus dem Weg, aber durchsuchbar — nichts geht verloren." data-en="Completed and inactive items. Out of the way but searchable — nothing gets lost.">Abgeschlossenes und Inaktives. Aus dem Weg, aber durchsuchbar — nichts geht verloren.</div>
+      </div>
+    </div>
+    <div class="info-box" style="margin-bottom:24px;">
+      <p style="font-size:13.5px;">
+        <strong data-de="Warum PARA?" data-en="Why PARA?">Warum PARA?</strong>
+        <span data-de=" Jede Notiz landet genau einmal, am richtigen Ort. Keine Duplikate, kein 'wo lege ich das ab?' Die KI findet alles, weil der Ablageort vorhersehbar ist." data-en=" Every note lands exactly once, in the right place. No duplicates, no 'where do I put this?' The AI finds everything because the filing location is predictable.">
+          Jede Notiz landet genau einmal, am richtigen Ort. Keine Duplikate, kein "wo lege ich das ab?" Die KI findet alles, weil der Ablageort vorhersehbar ist.
+        </span>
+      </p>
+    </div>
+
+    <div class="vault-tree" id="vaultTree">
+      <div class="tree-line"><span class="folder">📁 Business Vault/</span> <span class="tag tag-mem">Root</span></div>
+      <div class="tree-line"><span class="tree-indent">├──</span><span class="folder">📁 00 AI/</span> <span class="tag tag-ai" data-de="KI-Regeln" data-en="AI Rules">KI-Regeln</span></div>
+      <div class="tree-line"><span class="tree-indent">│&nbsp;&nbsp;&nbsp;&nbsp;├──</span><span class="file">📄 00_START_HERE.md</span></div>
+      <div class="tree-line"><span class="tree-indent">│&nbsp;&nbsp;&nbsp;&nbsp;├──</span><span class="file">📄 01_AI_RULES.md</span></div>
+      <div class="tree-line"><span class="tree-indent">│&nbsp;&nbsp;&nbsp;&nbsp;└──</span><span class="file">📄 anti-ai-writing-style.md</span></div>
+      <div class="tree-line"><span class="tree-indent">├──</span><span class="folder">📁 01 Projects/</span> <span class="tag tag-proj" data-de="Aktive Projekte" data-en="Active Projects">Aktive Projekte</span></div>
+      <div class="tree-line"><span class="tree-indent">│&nbsp;&nbsp;&nbsp;&nbsp;├──</span><span class="folder">📁 Woodworker Chuck/</span></div>
+      <div class="tree-line"><span class="tree-indent">│&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;├──</span><span class="file">📄 PROJEKT.md</span></div>
+      <div class="tree-line"><span class="tree-indent">│&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;├──</span><span class="folder">📁 Relaunch-E-Mail-Kampagne/</span></div>
+      <div class="tree-line"><span class="tree-indent">│&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;└──</span><span class="folder">📁 E-Mail-Liste/</span></div>
+      <div class="tree-line"><span class="tree-indent">│&nbsp;&nbsp;&nbsp;&nbsp;└──</span><span class="folder" data-de="📁 [weitere Projekte]/" data-en="📁 [more projects]/">📁 [weitere Projekte]/</span></div>
+      <div class="tree-line"><span class="tree-indent">├──</span><span class="folder">📁 02 Areas/</span> <span class="tag tag-mem" data-de="Dauerhaftes" data-en="Ongoing">Dauerhaftes</span></div>
+      <div class="tree-line"><span class="tree-indent">│&nbsp;&nbsp;&nbsp;&nbsp;└──</span><span class="folder">📁 CRM/Kontakte/</span></div>
+      <div class="tree-line"><span class="tree-indent">├──</span><span class="folder">📁 03 Resources/</span> <span class="tag tag-res" data-de="Wissen" data-en="Knowledge">Wissen</span></div>
+      <div class="tree-line"><span class="tree-indent">│&nbsp;&nbsp;&nbsp;&nbsp;├──</span><span class="file">📄 Email List Building.md</span></div>
+      <div class="tree-line"><span class="tree-indent">│&nbsp;&nbsp;&nbsp;&nbsp;├──</span><span class="file">📄 Facebook Ads Strategy.md</span></div>
+      <div class="tree-line"><span class="tree-indent">│&nbsp;&nbsp;&nbsp;&nbsp;└──</span><span class="file">📄 Offer Selection.md</span></div>
+      <div class="tree-line"><span class="tree-indent">└──</span><span class="file">📄 CLAUDE.md</span> <span class="tag tag-ai" data-de="KI-Gedächtnis" data-en="AI Memory">KI-Gedächtnis</span></div>
+    </div>
+
+    <div class="two-col" style="margin-top:20px;">
+      <div class="card">
+        <h3>00 AI</h3>
+        <p data-de="Regeln für die KI — Schreibstil, Verhaltensanweisungen, Frontmatter-Schema. Wird bei jeder Session geladen." data-en="Rules for the AI — writing style, behavioral instructions, frontmatter schema. Loaded with every session.">
+          Regeln für die KI — Schreibstil, Verhaltensanweisungen, Frontmatter-Schema. Wird bei jeder Session geladen.
+        </p>
+      </div>
+      <div class="card">
+        <h3>01 Projects</h3>
+        <p data-de="Jedes aktive Projekt hat einen Ordner mit PROJEKT.md (Status, nächste Schritte, Kontext)." data-en="Every active project has a folder with PROJEKT.md (status, next steps, context).">
+          Jedes aktive Projekt hat einen Ordner mit PROJEKT.md (Status, nächste Schritte, Kontext).
+        </p>
+      </div>
+      <div class="card">
+        <h3>02 Areas</h3>
+        <p data-de="Dauerhaftes ohne Deadline — CRM, Kontakte, laufende Prozesse." data-en="Ongoing without deadline — CRM, contacts, running processes.">
+          Dauerhaftes ohne Deadline — CRM, Kontakte, laufende Prozesse.
+        </p>
+      </div>
+      <div class="card">
+        <h3>03 Resources</h3>
+        <p data-de="Evergreen-Wissen — Learnings aus Kursen, Taktiken, Tool-Guides. Wächst laufend." data-en="Evergreen knowledge — learnings from courses, tactics, tool guides. Grows continuously.">
+          Evergreen-Wissen — Learnings aus Kursen, Taktiken, Tool-Guides. Wächst laufend.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ⑤ CLAUDE.md -->
+  <section class="section" id="s4">
+    <div class="section-label" data-de="05 — Der Einstiegspunkt" data-en="05 — The Entry Point">05 — Der Einstiegspunkt</div>
+    <h2 data-de="Was CLAUDE.md / AGENT.md macht" data-en="What CLAUDE.md / AGENT.md does">Was CLAUDE.md / AGENT.md macht</h2>
+    <p class="lead"
+       data-de="Diese Datei ist bewusst klein. Sie enthält keine Regeln, keinen Schreibstil, keine Projektdaten. Sie sagt der KI nur: 'Alles was du wissen musst, liegt in 00 AI/ — lies es und halte dich daran.'"
+       data-en="This file is intentionally small. It contains no rules, no writing style, no project data. It just tells the AI: 'Everything you need to know is in 00 AI/ — read it and follow it.'">
+      Diese Datei ist bewusst klein. Sie enthält keine Regeln, keinen Schreibstil, keine Projektdaten. Sie sagt der KI nur: "Alles was du wissen musst, liegt in 00 AI/ — lies es und halte dich daran."
+    </p>
+
+    <div class="claude-box">
+      <h3>
+        <span data-de="Einstiegspunkt" data-en="Entry Point">Einstiegspunkt</span>
+        <span class="fname">CLAUDE.md / AGENT.md</span>
+      </h3>
+      <p style="color:var(--muted); font-size:14px; margin-bottom:16px;"
+         data-de="Liegt im Vault-Root. Jedes KI-Tool liest diese Datei automatisch beim Start — egal ob Claude, Codex oder was danach kommt."
+         data-en="Lives in the vault root. Every AI tool reads this file automatically on startup — whether Claude, Codex, or whatever comes next.">
+        Liegt im Vault-Root. Jedes KI-Tool liest diese Datei automatisch beim Start — egal ob Claude, Codex oder was danach kommt.
+      </p>
+      <div class="claude-fields">
+        <div class="claude-field">
+          <div class="field-label" data-de="Was drinsteht" data-en="What's in it">Was drinsteht</div>
+          <p data-de="Ein einziger Hinweis: 'Regeln, Infos und Anweisungen findest du in 00 AI/ — halte dich daran.' Fertig." data-en="A single instruction: 'Rules, info, and instructions are in 00 AI/ — follow them.' That's it.">
+            Ein einziger Hinweis: "Regeln, Infos und Anweisungen findest du in 00 AI/ — halte dich daran." Fertig.
+          </p>
+        </div>
+        <div class="claude-field">
+          <div class="field-label" data-de="Was nicht drinsteht" data-en="What's NOT in it">Was nicht drinsteht</div>
+          <p data-de="Keine Schreibstil-Regeln, keine Projektdaten, kein Wissen. Das alles liegt in 00 AI/ und in den Projektordnern." data-en="No writing style rules, no project data, no knowledge. All of that lives in 00 AI/ and in the project folders.">
+            Keine Schreibstil-Regeln, keine Projektdaten, kein Wissen. Das alles liegt in 00 AI/ und in den Projektordnern.
+          </p>
+        </div>
+        <div class="claude-field">
+          <div class="field-label" data-de="Warum so?" data-en="Why this way?">Warum so?</div>
+          <p data-de="Die Regeln sollen nicht im KI-Tool-spezifischen File stecken. Wenn du das Tool wechselst, zeigt das neue File einfach auf denselben 00 AI/ Ordner. Nichts ändert sich." data-en="The rules should not live in the AI-tool-specific file. When you switch tools, the new file simply points to the same 00 AI/ folder. Nothing changes.">
+            Die Regeln sollen nicht im KI-Tool-spezifischen File stecken. Wenn du das Tool wechselst, zeigt das neue File einfach auf denselben 00 AI/ Ordner. Nichts ändert sich.
+          </p>
+        </div>
+        <div class="claude-field">
+          <div class="field-label" data-de="Der echte Inhalt" data-en="The real content">Der echte Inhalt</div>
+          <p data-de="00 AI/ enthält: Schreibstilregeln, AI-Verhaltensregeln, Frontmatter-Schema, Zielgruppen-Infos, Projekt-Kontext. Das ist das Gehirn." data-en="00 AI/ contains: writing style rules, AI behavior rules, frontmatter schema, audience info, project context. That's the brain.">
+            00 AI/ enthält: Schreibstilregeln, AI-Verhaltensregeln, Frontmatter-Schema, Zielgruppen-Infos, Projekt-Kontext. Das ist das Gehirn.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box" style="margin-top:18px;">
+      <p>
+        <strong data-de="Das Prinzip:" data-en="The principle:">Das Prinzip:</strong>
+        <span data-de=" Das KI-Tool wechselt, der Vault bleibt. Claude bekommt eine CLAUDE.md, Codex eine AGENT.md — beide zeigen auf denselben 00 AI/ Ordner. Der Kollege, der mit einem anderen Tool arbeitet, kann denselben Vault nutzen." data-en=" The AI tool changes, the vault stays. Claude gets a CLAUDE.md, Codex gets an AGENT.md — both point to the same 00 AI/ folder. A colleague working with a different tool can use the exact same vault.">
+          Das KI-Tool wechselt, der Vault bleibt. Claude bekommt eine CLAUDE.md, Codex eine AGENT.md — beide zeigen auf denselben 00 AI/ Ordner. Der Kollege, der mit einem anderen Tool arbeitet, kann denselben Vault nutzen.
+        </span>
+      </p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ⑥ Workflow -->
+  <section class="section" id="s5">
+    <div class="section-label" data-de="06 — Ein konkreter Workflow" data-en="06 — A Concrete Workflow">06 — Ein konkreter Workflow</div>
+    <h2 data-de="Von Offer-Idee bis E-Mail-Kampagne" data-en="From Offer Idea to Email Campaign">Von Offer-Idee bis E-Mail-Kampagne</h2>
+    <p class="lead"
+       data-de="Wie ein neues Affiliate-Offer in 6 Schritten von der Idee zur laufenden Kampagne wird."
+       data-en="How a new affiliate offer goes from idea to live campaign in 6 steps.">
+      Wie ein neues Affiliate-Offer in 6 Schritten von der Idee zur laufenden Kampagne wird.
+    </p>
+
+    <div class="flow" id="flowSteps">
+      <div class="flow-step">
+        <div class="step-num" data-de="Schritt 1" data-en="Step 1">Schritt 1</div>
+        <h4 data-de="Offer finden" data-en="Find Offer">Offer finden</h4>
+        <p data-de="ClickBank Marketplace durchsuchen. Nische, EPC, Gravity prüfen." data-en="Browse ClickBank Marketplace. Check niche, EPC, gravity.">ClickBank Marketplace durchsuchen. Nische, EPC, Gravity prüfen.</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="step-num" data-de="Schritt 2" data-en="Step 2">Schritt 2</div>
+        <h4 data-de="Offer-Notiz anlegen" data-en="Create Offer Note">Offer-Notiz anlegen</h4>
+        <p data-de="KI-Skill erstellt automatisch eine strukturierte Obsidian-Notiz mit Frontmatter." data-en="AI skill automatically creates a structured Obsidian note with frontmatter.">KI-Skill erstellt automatisch eine strukturierte Obsidian-Notiz mit Frontmatter.</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="step-num" data-de="Schritt 3" data-en="Step 3">Schritt 3</div>
+        <h4 data-de="Smart Link erstellen" data-en="Create Smart Link">Smart Link erstellen</h4>
+        <p data-de="In ClickMagick: Affiliate-Link → Smart Link mit eigenem Slug. Sauberes Tracking von Anfang an." data-en="In ClickMagick: affiliate link → Smart Link with custom slug. Clean tracking from day one.">In ClickMagick: Affiliate-Link → Smart Link mit eigenem Slug.</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="step-num" data-de="Schritt 4" data-en="Step 4">Schritt 4</div>
+        <h4 data-de="Lander &amp; Ad erstellen" data-en="Create Lander &amp; Ad">Lander &amp; Ad erstellen</h4>
+        <p data-de="KI schreibt Ad-Copy und Landing Page auf Basis der Offer-Notiz + Schreibstil-Regeln." data-en="AI writes ad copy and landing page based on offer note + writing style rules.">KI schreibt Ad-Copy und Landing Page auf Basis der Offer-Notiz + Schreibstil-Regeln.</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="step-num" data-de="Schritt 5" data-en="Step 5">Schritt 5</div>
+        <h4 data-de="E-Mail-Sequenz" data-en="Email Sequence">E-Mail-Sequenz</h4>
+        <p data-de="KI schreibt Autoresponder-Mails (5–14 Tage) passend zu Offer und Zielgruppe." data-en="AI writes autoresponder emails (5–14 days) tailored to the offer and audience.">KI schreibt Autoresponder-Mails (5–14 Tage) passend zu Offer und Zielgruppe.</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="step-num" data-de="Schritt 6" data-en="Step 6">Schritt 6</div>
+        <h4 data-de="Kampagne live" data-en="Campaign Live">Kampagne live</h4>
+        <p data-de="Offer-Notiz auf 'live' setzen. Ergebnisse landen in Wissensdateien — nächste Kampagne wird besser." data-en="Set offer note to 'live'. Results land in knowledge files — next campaign gets better.">Offer-Notiz auf "live" setzen. Ergebnisse landen in Wissensdateien.</p>
+      </div>
+    </div>
+
+    <div class="info-box highlight-green" style="margin-top:32px;">
+      <p>
+        <strong data-de="Der Kern:" data-en="The core:">Der Kern:</strong>
+        <span data-de=" Die KI führt aus, du entscheidest. Obsidian speichert alles. Jede Kampagne macht das System schlauer — weil Learnings direkt in Wissensdateien landen, die die KI beim nächsten Mal liest. Egal welche KI das ist." data-en=" The AI executes, you decide. Obsidian stores everything. Every campaign makes the system smarter — because learnings land directly in knowledge files that the AI reads next time. Regardless of which AI that is.">
+          Die KI führt aus, du entscheidest. Obsidian speichert alles. Jede Kampagne macht das System schlauer — weil Learnings direkt in Wissensdateien landen, die die KI beim nächsten Mal liest. Egal welche KI das ist.
+        </span>
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span data-de="Erstellt mit" data-en="Created with">Erstellt mit</span>
+  <strong>Claude / Cowork</strong> + <strong>Obsidian</strong> ·
+  <span data-de="System aufgebaut von" data-en="System built by">System aufgebaut von</span>
+  <strong>Rainer Mächtlen</strong>
+</footer>
+
+<script>
+  /* ── Language System ── */
+  let currentLang = 'en';
+
+  function setLang(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.getElementById('btnDE').classList.toggle('active', lang === 'de');
+    document.getElementById('btnEN').classList.toggle('active', lang === 'en');
+
+    document.querySelectorAll('[data-de]').forEach(el => {
+      const val = el.getAttribute('data-' + lang);
+      if (val !== null) {
+        // Handle elements that contain child elements (don't overwrite innerHTML naively)
+        if (el.children.length === 0) {
+          el.textContent = val;
+        } else {
+          // Only update if it's a leaf-ish text attribute
+          el.textContent = val;
+        }
+      }
+    });
+    // Title tag
+    document.title = lang === 'de'
+      ? 'Affiliate mit KI & Obsidian — System-Übersicht'
+      : 'Affiliate with AI & Obsidian — System Overview';
+  }
+
+  /* ── Intersection Observer: sections ── */
+  const sections = document.querySelectorAll('.section');
+  const sectionIds = Array.from(sections).map(s => s.id);
+  const navButtons = document.querySelectorAll('#navDots button');
+
+  const sectionObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        const idx = sectionIds.indexOf(e.target.id);
+        if (idx >= 0) navButtons.forEach((b, i) => b.classList.toggle('active', i === idx));
+      }
+    });
+  }, { threshold: 0.07 });
+  sections.forEach(s => sectionObs.observe(s));
+
+  /* ── Advantage cards staggered ── */
+  const advObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.adv-card').forEach((card, i) => {
+          setTimeout(() => card.classList.add('visible'), i * 90);
+        });
+        advObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.05 });
+  const advGrid = document.getElementById('advGrid');
+  if (advGrid) advObs.observe(advGrid);
+
+  /* ── Principle items staggered ── */
+  const principleObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('li').forEach((li, i) => {
+          setTimeout(() => li.classList.add('visible'), i * 100);
+        });
+        principleObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  const pList = document.getElementById('principleList');
+  if (pList) principleObs.observe(pList);
+
+  /* ── Vault tree lines staggered ── */
+  const treeObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.tree-line').forEach((line, i) => {
+          setTimeout(() => line.classList.add('visible'), i * 50);
+        });
+        treeObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  const treeEl = document.getElementById('vaultTree');
+  if (treeEl) treeObs.observe(treeEl);
+
+  /* ── Flow steps staggered ── */
+  const flowObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.flow-step').forEach((step, i) => {
+          setTimeout(() => step.classList.add('visible'), i * 100);
+        });
+        e.target.querySelectorAll('.flow-arrow').forEach((arrow, i) => {
+          setTimeout(() => arrow.classList.add('visible'), i * 100 + 55);
+        });
+        flowObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  const flowEl = document.getElementById('flowSteps');
+  if (flowEl) flowObs.observe(flowEl);
+
+  /* ── Nav scroll ── */
+  function scrollToSection(idx) {
+    const sec = document.getElementById('s' + idx);
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ── Init: render English on load ── */
+  document.addEventListener('DOMContentLoaded', () => setLang('en'));
+</script>
+</body>
+</html>
